@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Episode Player</title>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  color:white;
+  background:black;
+}
+
+/* BACKGROUND */
+#bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(to bottom, rgba(0,0,0,.75), rgba(0,0,0,.95));
+  z-index:-1;
+}
+
+/* CONTAINER */
+.glass-container{
+  position:relative;
+  margin:120px auto;   /* MEER RUIMTE BOVEN */
+  width:90%;
+  max-width:1400px;
+  border-radius:30px;
+  padding:40px;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(30px);
+  box-shadow:0 0 60px rgba(0,0,0,.7);
+}
+
+/* PAGE TITLE */
+.player-title{
+  margin-bottom:50px;
+}
+
+.player-title h1{
+  font-size:2.4rem;
+  margin:0;
+  font-weight:700;
+  letter-spacing:.5px;
+}
+
+.player-title p{
+  margin-top:8px;
+  opacity:.6;
+  font-size:.95rem;
+}
+
+/* VIDEO */
+.video-wrapper{
+  position:relative;
+}
+
+#videoPlayer{
+  width:100%;
+  height:70vh;
+  border-radius:25px;
+  background:black;
+  box-shadow:0 0 50px rgba(0,0,0,.8);
+}
+
+/* CONTROLS */
+.player-controls{
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  display:flex;
+  gap:15px;
+  padding:10px 15px;
+  border-radius:20px;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(15px);
+}
+
+.player-controls button{
+  background:none;
+  border:none;
+  color:white;
+  cursor:pointer;
+  padding:6px;
+  opacity:.8;
+  transition:.3s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.player-controls button:hover{
+  opacity:1;
+  color:#00ccff;
+  transform:scale(1.15);
+}
+
+.player-controls svg{
+  width:20px;
+  height:20px;
+}
+
+/* INFO */
+.video-info{
+  margin-top:30px;
+}
+
+.video-info h2{
+  margin:0 0 10px;
+  font-size:28px;
+}
+
+.video-info p{
+  opacity:.8;
+}
+
+/* EPISODES */
+.episode-section{
+  margin-top:100px;
+}
+
+.episode-row{
+  display:flex;
+  gap:20px;
+  overflow-x:auto;
+  padding-bottom:20px;
+  scroll-behavior:smooth;
+}
+
+.episode-row::-webkit-scrollbar{
+  display:none;
+}
+
+.ep-card{
+  flex:0 0 180px;
+  min-width:180px;
+  aspect-ratio:3/4;
+  position:relative;
+  cursor:pointer;
+  border-radius:18px;
+  overflow:hidden;
+  transition:.3s ease;
+}
+
+.ep-card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:.4s ease;
+}
+
+.ep-card:hover img{
+  transform:scale(1.1);
+}
+
+.ep-card:hover{
+  transform:scale(1.05);
+}
+
+.ep-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.1));
+  opacity:0;
+  transition:.3s;
+}
+
+.ep-card:hover::after{
+  opacity:1;
+}
+
+.play-icon{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(.7);
+  font-size:35px;
+  opacity:0;
+  transition:.3s;
+}
+
+.ep-card:hover .play-icon{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+.ep-title{
+  position:absolute;
+  bottom:10px;
+  left:15px;
+  font-size:.9em;
+  opacity:.9;
+  z-index:2;
+}
+
+.ep-badge{
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:black;
+  padding:5px 10px;
+  border-radius:10px;
+  font-size:.7em;
+  z-index:2;
+}
+
+.ep-card.active{
+  box-shadow:0 0 25px rgba(0,204,255,.6);
+}
+
+/* COMMENTS */
+.comments-section{
+  margin-top:90px;
+}
+
+.comment-form input,
+.comment-form textarea{
+  width:100%;
+  background:rgba(255,255,255,.08);
+  border:none;
+  padding:15px;
+  border-radius:18px;
+  color:white;
+  margin-bottom:15px;
+  font-size:14px;
+}
+
+.comment-form textarea{
+  min-height:120px;
+  resize:none;
+}
+
+.comment-form button{
+  background:#00ccff;
+  border:none;
+  padding:12px 25px;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.comment-card{
+  background:rgba(255,255,255,.06);
+  padding:20px;
+  border-radius:20px;
+  margin-bottom:20px;
+}
+
+.comment-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#00ccff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:black;
+  font-weight:bold;
+}
+
+.username{
+  font-weight:600;
+}
+
+.comment-body{
+  margin-top:8px;
+}
+
+.comment-actions{
+  margin-top:12px;
+  display:flex;
+  gap:20px;
+}
+
+.icon-btn{
+  background:none;
+  border:none;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  color:#aaa;
+  transition:.2s ease;
+}
+
+.like-btn:hover{ color:#00ccff; }
+.delete-btn:hover{ color:#ff5c5c; }
+
+.icon{
+  width:18px;
+  height:18px;
+  fill:currentColor;
+}
+</style>
+</head>
+
+<body>
+
+<video id="bg-video" autoplay muted loop playsinline>
+  <source src="intro.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+
+<div class="glass-container">
+
+  <!-- TITLE ABOVE VIDEO -->
+  <div class="player-title">
+    <h1>Beyond Borders: Our Love Story</h1>
+    <p>Season 1</p>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="video-wrapper">
+    <video id="videoPlayer"></video>
+
+    <div class="player-controls">
+      <button onclick="rewind10()"><i data-lucide="rotate-ccw"></i></button>
+      <button onclick="togglePlay()"><i data-lucide="play" id="playIcon"></i></button>
+      <button onclick="forward10()"><i data-lucide="rotate-cw"></i></button>
+      <button onclick="prevEpisode()"><i data-lucide="skip-back"></i></button>
+      <button onclick="nextEpisode()"><i data-lucide="skip-forward"></i></button>
+      <button onclick="toggleBookmark()"><i data-lucide="bookmark"></i></button>
+      <button onclick="toggleFullscreen()"><i data-lucide="maximize"></i></button>
+    </div>
+  </div>
+
+  <div class="video-info">
+    <h2 id="epTitle"></h2>
+    <p id="epDesc"></p>
+  </div>
+
+  <div class="episode-section">
+    <h3>Season 1</h3>
+    <div class="episode-row" id="episodeList"></div>
+  </div>
+
+  <div class="comments-section">
+    <h2>Community Comments</h2>
+
+    <div class="comment-form">
+      <input id="usernameInput" placeholder="Your name">
+      <textarea id="commentInput" placeholder="Write your comment..."></textarea>
+      <button onclick="postComment()">Post Comment</button>
+    </div>
+
+    <div id="commentsList"></div>
+  </div>
+
+</div>
+
+<script>
+const episodes=[
+{title:"The Beginning",file:"images/videos/ep1.mp4",thumb:"images/episodes/ep01.jpg",desc:"Where it all started."},
+{title:"Together",file:"images/videos/ep2.mp4",thumb:"images/episodes/ep02.jpg",desc:"Our strong connection."},
+{title:"Loving kisses",file:"images/videos/ep3.mp4",thumb:"images/episodes/ep03.jpg",desc:"Feelings grow stronger."},
+{title:"Jumping to conclussion",file:"images/videos/ep4.mp4",thumb:"images/episodes/ep04.jpg",desc:"Feet taking the lead."},
+{title:"Eloped",file:"images/videos/ep5.mp4",thumb:"images/episodes/ep05.jpg",desc:"He always reaches her first."},
+{title:"The wild ride",file:"images/videos/ep6.mp4",thumb:"images/episodes/ep06.jpg",desc:"Riding through the sand."},
+{title:"Core memory",file:"images/videos/ep7.mp4",thumb:"images/episodes/ep07.jpg",desc:"Always ending in eachothers arms."},
+{title:"Challenged",file:"images/videos/ep8.mp4",thumb:"images/episodes/ep08.jpg",desc:"Hard times together."},
+{title:"Weakness",file:"images/videos/ep9.mp4",thumb:"images/episodes/ep09.jpg",desc:"Believing in getting stronger."},
+{title:"Cruising",file:"images/videos/ep10.mp4",thumb:"images/episodes/ep10.jpg",desc:"Becoming stronger."},
+{title:"Forever",file:"images/videos/ep11.mp4",thumb:"images/episodes/ep11.jpg",desc:"Promises made."},
+{title:"Our Story",file:"images/videos/ep12.mp4",thumb:"images/episodes/ep12.jpg",desc:"The beautiful beginning."}
+];
+
+let current=0;
+let comments=JSON.parse(localStorage.getItem("playerComments"))||[];
+
+const video=document.getElementById("videoPlayer");
+const title=document.getElementById("epTitle");
+const desc=document.getElementById("epDesc");
+const list=document.getElementById("episodeList");
+const commentsList=document.getElementById("commentsList");
+
+function save(){localStorage.setItem("playerComments",JSON.stringify(comments));}
+
+function loadEpisode(i){
+current=i;
+video.src=episodes[i].file;
+title.textContent=episodes[i].title;
+desc.textContent=episodes[i].desc;
+document.querySelectorAll(".ep-card").forEach((c,idx)=>c.classList.toggle("active",idx===i));
+render();
+}
+
+episodes.forEach((ep,i)=>{
+const card=document.createElement("div");
+card.className="ep-card";
+card.innerHTML=`
+<span class="ep-badge">EP ${String(i+1).padStart(2,"0")}</span>
+<img src="${ep.thumb}">
+<div class="play-icon">▶</div>
+<div class="ep-title">${ep.title}</div>
+`;
+card.onclick=()=>loadEpisode(i);
+list.appendChild(card);
+});
+
+function postComment(){
+const text=document.getElementById("commentInput").value.trim();
+const user=document.getElementById("usernameInput").value.trim()||"Guest";
+if(!text)return;
+comments.push({id:Date.now(),episode:current,user,text,likes:0});
+document.getElementById("commentInput").value="";
+save();
+render();
+}
+
+function like(id){const c=comments.find(x=>x.id===id);c.likes++;save();render();}
+function deleteComment(id){comments=comments.filter(c=>c.id!==id);save();render();}
+
+function render(){
+commentsList.innerHTML="";
+comments.filter(c=>c.episode===current).forEach(c=>{
+commentsList.innerHTML+=`
+<div class="comment-card">
+<div class="comment-header">
+<div class="avatar">${c.user.charAt(0).toUpperCase()}</div>
+<div class="username">${c.user}</div>
+</div>
+<div class="comment-body">${c.text}</div>
+<div class="comment-actions">
+<button class="icon-btn like-btn" onclick="like(${c.id})">
+<svg viewBox="0 0 24 24" class="icon">
+<path d="M12 21s-7-4.35-10-8.5C-1 7 2 3 6 3c2 0 4 1.5 6 3.5C14 4.5 16 3 18 3c4 0 7 4 4 9.5C19 16.65 12 21 12 21z"/>
+</svg>
+${c.likes}
+</button>
+<button class="icon-btn delete-btn" onclick="deleteComment(${c.id})">
+<svg viewBox="0 0 24 24" class="icon">
+<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+</svg>
+</button>
+</div>
+</div>
+`;
+});
+}
+
+function togglePlay(){
+const icon=document.getElementById("playIcon");
+if(video.paused){video.play();icon.setAttribute("data-lucide","pause");}
+else{video.pause();icon.setAttribute("data-lucide","play");}
+lucide.createIcons();
+}
+
+function rewind10(){video.currentTime-=10;}
+function forward10(){video.currentTime+=10;}
+function nextEpisode(){if(current<episodes.length-1)loadEpisode(current+1);}
+function prevEpisode(){if(current>0)loadEpisode(current-1);}
+function toggleBookmark(){alert("Bookmarked");}
+function toggleFullscreen(){if(!document.fullscreenElement){video.requestFullscreen();}else{document.exitFullscreen();}}
+
+loadEpisode(0);
+lucide.createIcons();
+</script>
+
+</body>
+</html>

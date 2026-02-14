@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Beyond Borders: Our Love Story</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Trebuchet MS, sans-serif;
+  color:white;
+  overflow-x:hidden;
+  background:black;
+}
+
+/* VIDEO BACKGROUND */
+#bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-3;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.65);
+  z-index:-2;
+}
+
+/* PAGE */
+.content{
+  padding-top:60px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:60px;
+}
+
+/* GLASS */
+.glass{
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 20px 60px rgba(0,0,0,.8);
+  animation:fadeIn .8s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(40px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* HERO SECTION */
+.anime-info-panel{
+  width:90%;
+  max-width:1400px;
+  display:flex;
+  gap:50px;
+  padding:40px;
+  border-radius:30px;
+}
+
+.anime-poster{
+  width:320px;
+  min-width:320px;   /* voorkomt uitrekken */
+  max-width:320px;
+  height:480px;      /* vaste mooie poster hoogte */
+  object-fit:cover;  /* voorkomt vervorming */
+  border-radius:20px;
+  box-shadow:0 0 40px rgba(0,0,0,.8);
+}
+
+
+.anime-info{
+  max-width: 850px;
+}
+
+.anime-info p{
+  font-size:1.25em;
+  line-height:1.9;
+  letter-spacing:0.3px;
+  opacity:.95;
+  margin-bottom:22px;
+}
+
+.anime-info-panel{
+  background:linear-gradient(
+    135deg,
+    rgba(0,0,0,.75),
+    rgba(0,0,0,.45)
+  );
+}
+
+.meta{
+  margin-top:12px;
+  font-size:.9em;
+  opacity:.6;
+  letter-spacing:.5px;
+}
+
+/* IMDB STYLE BADGE */
+.imdb-badge{
+  display:inline-block;
+  margin-top:15px;
+  padding:6px 14px;
+  background:#00ccff;
+  color:black;
+  font-weight:bold;
+  border-radius:8px;
+  font-size:.9em;
+}
+
+/* RATING */
+.rating-box{
+  margin-top:20px;
+}
+
+.stars{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+  cursor:pointer;
+}
+
+.star{
+  width:28px;
+  height:28px;
+  background:#333;
+  clip-path:polygon(
+    50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,
+    50% 70%,21% 91%,32% 57%,2% 35%,39% 35%
+  );
+  transition:.2s;
+}
+
+.star.active{
+  background:#00ccff;
+  box-shadow:
+    0 0 10px rgba(0,204,255,.8),
+    0 0 20px rgba(0,204,255,.4);
+
+}
+
+.rating-value{
+  font-size:.85em;
+  opacity:.6;
+  margin-top:6px;
+}
+.rating-number{
+  background:#00ccff;
+  color:black;
+  padding:6px 14px;
+  border-radius:10px;
+  font-weight:700;
+  font-size:.95em;
+
+  box-shadow:
+    0 0 12px rgba(0,204,255,.7),
+    0 0 25px rgba(0,204,255,.4);
+}
+.rating-row{
+  display:inline-flex;   /* NIET flex */
+  align-items:center;
+  gap:14px;
+  padding:6px 12px;
+  border-radius:18px;
+background:rgba(0,204,255,.04);
+}
+.rating-row{
+  margin-top:26px;
+}
+
+
+
+/* EPISODES NETFLIX STYLE */
+.episodes-panel{
+  width:100vw;                 /* volledige schermbreedte */
+  padding:30px 60px;           /* links/rechts ruimte */
+  display:flex;
+  gap:20px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-behavior:smooth;
+  box-sizing:border-box;
+}
+
+.episodes-panel{
+  overscroll-behavior-x: contain;
+}
+
+
+
+.episodes-panel::-webkit-scrollbar{
+  height:6px;
+}
+.episodes-panel::-webkit-scrollbar-thumb{
+  background:#00ccff;
+  border-radius:10px;
+}
+.episodes-panel::-webkit-scrollbar{
+  display:none;
+}
+
+
+/* EP CARD */
+.ep-card{
+  flex:0 0 180px;     /* BELANGRIJK */
+  aspect-ratio:3/4;
+  position:relative;
+  cursor:pointer;
+  border-radius:18px;
+  overflow:hidden;
+  transition:.3s ease;
+}
+
+.ep-card{
+  min-width:180px;  /* dwingt echte horizontale scroll */
+}
+
+
+.ep-card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:.4s ease;
+}
+
+.ep-card:hover img{
+  transform:scale(1.1);
+}
+
+.ep-card:hover{
+  transform:scale(1.05);
+}
+
+/* OVERLAY */
+.ep-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.1));
+  opacity:0;
+  transition:.3s;
+}
+
+.ep-card:hover::after{
+  opacity:1;
+}
+
+/* PLAY BUTTON */
+.play-icon{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(.7);
+  font-size:35px;
+  opacity:0;
+  transition:.3s;
+}
+
+.ep-card:hover .play-icon{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+/* EP TITLE */
+.ep-title{
+  position:absolute;
+  bottom:10px;
+  left:15px;
+  font-size:.9em;
+  opacity:.9;
+}
+
+/* EP BADGE */
+.ep-badge{
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:black;
+  padding:5px 10px;
+  border-radius:10px;
+  font-size:.7em;
+}
+
+/* PROGRESS BAR */
+.progress{
+  position:absolute;
+  bottom:0;
+  left:0;
+  height:4px;
+  width:60%;
+  background:#00ccff;
+}
+
+/* STREAMING INFO GRID */
+.info-grid{
+  margin-top:22px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px 40px;
+  font-size:.95em;
+  opacity:.85;
+}
+.info-grid{
+  border-top:1px solid rgba(255,255,255,.08);
+  padding-top:18px;
+}
+
+
+.info-item{
+  display:flex;
+  gap:8px;
+}
+
+.info-label{
+  color:#00ccff;
+  font-weight:600;
+  min-width:90px;
+}
+
+.info-value{
+  opacity:.85;
+}
+
+/* COMMENTS */
+.comments-section{
+  width:80%;
+  max-width:1200px;
+  padding:35px;
+  border-radius:30px;
+}
+
+.comments-title{
+  font-size:1.6em;
+  margin-bottom:20px;
+}
+
+#commentInput{
+  width:100%;
+  height:90px;
+  background:#1c1f24;
+  border:none;
+  border-radius:16px;
+  padding:14px;
+  color:white;
+  font-size:1em;
+  resize:none;
+}
+
+#commentInput::placeholder{
+  color:#777;
+}
+
+button{
+  margin-top:12px;
+  background:#00ccff;
+  border:none;
+  color:black;
+  padding:10px 18px;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+  box-shadow:0 0 15px rgba(0,204,255,.5);
+}
+
+button:hover{
+  opacity:.85;
+}
+
+.comment{
+  margin-top:20px;
+  padding:16px;
+  background:#1a1d22;
+  border-radius:18px;
+}
+
+.comment-time{
+  font-size:.75em;
+  opacity:.5;
+  margin-bottom:6px;
+}
+
+.comment-form input{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  border:none;
+  background:#1c1f24;
+  color:white;
+  margin-bottom:10px;
+}
+
+.comment{
+  margin-top:22px;
+  padding:16px;
+  background:#1a1d22;
+  border-radius:18px;
+}
+
+.comment-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#00ccff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:black;
+  font-weight:bold;
+}
+
+.comment-body{
+  margin-top:6px;
+  line-height:1.5;
+}
+
+.username{
+  font-weight:600;
+}
+
+.comment-actions{
+  margin-top:8px;
+  display:flex;
+  gap:14px;
+  font-size:.85em;
+  opacity:.7;
+  cursor:pointer;
+}
+
+.replies{
+  margin-left:50px;
+  margin-top:12px;
+}
+
+.reply-box{
+  margin-top:10px;
+}
+
+.like.active{
+  color:#00ccff;
+}
+.comment-actions{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+
+.like-btn,
+.delete-btn{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  font-size:.85em;
+  opacity:.75;
+  transition:.2s;
+}
+
+.like-btn:hover{
+  color:#00ccff;
+  opacity:1;
+}
+
+.delete-btn:hover{
+  color:#ff5c5c;
+  opacity:1;
+}
+
+/* ICONS */
+.icon-heart{
+  width:16px;
+  height:16px;
+  display:inline-block;
+  background:
+    radial-gradient(circle at 30% 35%, currentColor 55%, transparent 56%),
+    radial-gradient(circle at 70% 35%, currentColor 55%, transparent 56%),
+    linear-gradient(currentColor 0 0);
+  background-size:50% 50%,50% 50%,60% 60%;
+  background-position:left top,right top,center bottom;
+  background-repeat:no-repeat;
+  transform:rotate(-45deg);
+}
+
+.icon-trash{
+  width:14px;
+  height:14px;
+  border:2px solid currentColor;
+  border-top:none;
+  position:relative;
+  border-radius:0 0 3px 3px;
+}
+
+.icon-trash::before{
+  content:"";
+  position:absolute;
+  top:-6px;
+  left:-4px;
+  width:20px;
+  height:4px;
+  background:currentColor;
+  border-radius:3px;
+}
+.comment-actions{
+  margin-top:14px;
+  display:flex;
+  align-items:center;
+  gap:24px;   /* more spacing like real apps */
+}
+
+.icon-btn{
+  background:none;
+  border:none;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  color:#aaa;
+  transition:.2s ease;
+  padding:0;
+}
+
+.icon-btn:hover{
+  color:#00ccff;
+}
+
+.delete-btn:hover{
+  color:#ff5c5c;
+}
+
+.icon{
+  width:20px;
+  height:20px;
+  fill:currentColor;
+}
+
+.reply-box input{
+  width:70%;
+  background:#1c1f24;
+  border:none;
+  border-radius:14px;
+  padding:10px 14px;
+  color:white;
+  font-size:.95em;
+}
+
+.reply-box input::placeholder{
+  color:#777;
+}
+
+.reply-box{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+
+.comment-actions{
+  margin-top:12px;
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<video id="bg-video" autoplay muted loop playsinline>
+  <source src="intro.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+
+<div class="content">
+
+<!-- HERO -->
+<div class="anime-info-panel glass">
+
+<img class="anime-poster" src="images/posters/love-story.jpg">
+
+<div class="anime-info">
+<h1>Beyond Borders: Our Love Story</h1>
+
+<p>
+This anime tells the story of two souls who meet in a virtual world, unaware that their digital connection is only the beginning of something far more real.
+Melody slowly falls in love with Litha, the story’s main character.
+</p>
+
+<p>
+One night, in a haze of courage brought on by too many drinks, she confesses her feelings. In that vulnerable moment, Litha realizes that his heart has been quietly echoing hers all along. But for Melody, her love runs deeper than a simple confession.
+</p>
+
+<p>
+Litha becomes her safe place — the one who reassures her, who allows her to be unapologetically herself. He fills her days with laughter, joy, and a patience she had never known before. Through him, she finally understands what love truly means — not just how to give it freely, but how to accept it without fear.
+</p>
+
+<p>
+Overwhelmed with gratitude, she longs to show him how much he means to her. Yet no words seem big enough. No action feels strong enough. Because what she feels carries more weight than the fragile phrase, “I love you so much.”
+</p>
+
+
+<div class="info-grid">
+
+  <div class="info-item">
+    <span class="info-label">Status:</span>
+    <span class="info-value">Ongoing</span>
+  </div>
+
+  <div class="info-item">
+    <span class="info-label">Country:</span>
+    <span class="info-value">International</span>
+  </div>
+
+  <div class="info-item">
+    <span class="info-label">Episodes:</span>
+    <span class="info-value">12</span>
+  </div>
+
+  <div class="info-item">
+    <span class="info-label">Duration:</span>
+    <span class="info-value">For Eternity</span>
+  </div>
+
+  <div class="info-item">
+    <span class="info-label">Genre:</span>
+    <span class="info-value">Romance • Drama • Comedy</span>
+  </div>
+
+  <div class="info-item">
+    <span class="info-label">Released:</span>
+    <span class="info-value">14-02-2026</span>
+  </div>
+
+</div>
+
+
+<div class="rating-row">
+  <div class="stars">
+    <span class="star" data-value="1"></span>
+    <span class="star" data-value="2"></span>
+    <span class="star" data-value="3"></span>
+    <span class="star" data-value="4"></span>
+    <span class="star" data-value="5"></span>
+  </div>
+
+  <div class="rating-number">4.8</div>
+</div>
+
+<div class="rating-value">0 / 5</div>
+
+</div>
+
+</div>
+</div>
+
+<!-- EPISODES -->
+<div class="episodes-panel glass">
+
+<div class="ep-card" onclick="openEp(1)">
+<span class="ep-badge">EP 01</span>
+<img src="images/episodes/ep01.jpg">
+<div class="play-icon">▶</div>
+<div class="ep-title">The Beginning</div>
+<div class="progress"></div>
+</div>
+
+<div class="ep-card" onclick="openEp(2)">
+<span class="ep-badge">EP 02</span>
+<img src="images/episodes/ep02.jpg">
+<div class="play-icon">▶</div>
+<div class="ep-title">Together</div>
+</div>
+
+<div class="ep-card" onclick="openEp(3)">
+<span class="ep-badge">EP 03</span>
+<img src="images/episodes/ep03.jpg">
+<div class="play-icon">▶</div>
+<div class="ep-title">Loving kisses</div>
+</div>
+
+<div class="ep-card" onclick="openEp(4)">
+<span class="ep-badge">EP 04</span>
+<img src="images/episodes/ep04.jpg">
+<div class="play-icon">▶</div>
+<div class="ep-title">Jumping to conclussion</div>
+</div>
+
+<div class="ep-card" onclick="openEp(5)">
+<span class="ep-badge">EP 05</span>
+<img src="images/episodes/ep05.jpg">
+<div class="play-icon">▶</div>
+<div class="ep-title">Eloped</div>
+</div>
+
+
+<div class="ep-card" onclick="openEp(6)">
+  <span class="ep-badge">EP 06</span>
+  <img src="images/episodes/ep06.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">The wild ride</div>
+</div>
+
+<div class="ep-card" onclick="openEp(7)">
+  <span class="ep-badge">EP 07</span>
+  <img src="images/episodes/ep07.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">Core memory</div>
+</div>
+
+<div class="ep-card" onclick="openEp(8)">
+  <span class="ep-badge">EP 08</span>
+  <img src="images/episodes/ep08.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">Challenged</div>
+</div>
+
+<div class="ep-card" onclick="openEp(9)">
+  <span class="ep-badge">EP 09</span>
+  <img src="images/episodes/ep09.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">Weakness</div>
+</div>
+
+<div class="ep-card" onclick="openEp(10)">
+  <span class="ep-badge">EP 10</span>
+  <img src="images/episodes/ep10.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">Cruising</div>
+</div>
+
+<div class="ep-card" onclick="openEp(11)">
+  <span class="ep-badge">EP 11</span>
+  <img src="images/episodes/ep11.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">Forever</div>
+</div>
+
+
+<div class="ep-card" onclick="openEp(12)">
+  <span class="ep-badge">EP 12</span>
+  <img src="images/episodes/ep12.jpg">
+  <div class="play-icon">▶</div>
+  <div class="ep-title">Our story</div>
+</div>
+
+</div>
+
+
+<div class="comments-section glass">
+
+<h2 class="comments-title">Community Comments</h2>
+
+<div class="comment-form">
+  <input id="usernameInput" placeholder="Your name">
+  <textarea id="commentInput" placeholder="Write your comment..."></textarea>
+  <button onclick="postComment()">Post Comment</button>
+</div>
+
+<div id="commentsList"></div>
+
+</div>
+
+
+
+</div>
+
+</div>
+
+<script>
+
+
+const stars = document.querySelectorAll(".star");
+const val = document.querySelector(".rating-value");
+let currentRating = 0;
+
+stars.forEach(star=>{
+  star.addEventListener("mouseover",()=>{
+    highlightStars(star.dataset.value);
+  });
+  star.addEventListener("click",()=>{
+    currentRating = star.dataset.value;
+    val.textContent = currentRating + " / 5";
+  });
+});
+
+document.querySelector(".stars").addEventListener("mouseleave",()=>{
+  highlightStars(currentRating);
+});
+
+function highlightStars(value){
+  stars.forEach(s=>{
+    s.classList.toggle("active", s.dataset.value <= value);
+  });
+}
+
+function openEp(n){
+window.location.href="player.html?ep="+n;
+}
+
+
+const commentsList = document.getElementById("commentsList");
+const commentInput = document.getElementById("commentInput");
+const usernameInput = document.getElementById("usernameInput");
+
+let comments = JSON.parse(localStorage.getItem("comments")) || [];
+
+function save(){
+  localStorage.setItem("comments", JSON.stringify(comments));
+}
+
+function postComment(){
+  const text = commentInput.value.trim();
+  const user = usernameInput.value.trim() || "Guest";
+
+  if(!text) return;
+
+  comments.push({
+    id: Date.now(),
+    user,
+    text,
+    likes: 0,
+    replies: []
+  });
+
+  commentInput.value = "";
+  render();
+  save();
+}
+
+function like(id){
+  const c = comments.find(x => x.id === id);
+  if(!c) return;
+  c.likes++;
+  save();
+  render();
+}
+
+function reply(id){
+  const input = document.getElementById("reply-" + id);
+  if(!input) return;
+
+  const text = input.value.trim();
+  if(!text) return;
+
+  const c = comments.find(x => x.id === id);
+  if(!c) return;
+
+  c.replies.push(text);
+  save();
+  render();
+}
+
+function deleteComment(id){
+  comments = comments.filter(c => c.id !== id);
+  save();
+  render();
+}
+
+function render(){
+  commentsList.innerHTML = "";
+
+  comments.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "comment";
+
+    div.innerHTML = `
+      <div class="comment-header">
+        <div class="avatar">${c.user.charAt(0).toUpperCase()}</div>
+        <div class="username">${c.user}</div>
+      </div>
+
+      <div class="comment-body">${c.text}</div>
+
+      <div class="comment-actions">
+
+  <button class="icon-btn like-btn" onclick="like(${c.id})">
+    <svg viewBox="0 0 24 24" class="icon">
+      <path d="M12 21s-7-4.35-10-8.5C-1 7 2 3 6 3c2 0 4 1.5 6 3.5C14 4.5 16 3 18 3c4 0 7 4 4 9.5C19 16.65 12 21 12 21z"/>
+    </svg>
+    <span>${c.likes}</span>
+  </button>
+
+  <button class="icon-btn delete-btn" onclick="deleteComment(${c.id})">
+    <svg viewBox="0 0 24 24" class="icon">
+      <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+    </svg>
+  </button>
+
+</div>
+
+
+
+      <div class="reply-box">
+        <input id="reply-${c.id}" placeholder="Write a reply...">
+        <button onclick="reply(${c.id})">Reply</button>
+      </div>
+
+      <div class="replies">
+        ${c.replies.map(r => `<div class="comment">${r}</div>`).join("")}
+      </div>
+    `;
+
+    commentsList.prepend(div);
+  });
+}
+
+render();
+</script>
+
+
+</body>
+</html>

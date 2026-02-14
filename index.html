@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The International Love Story</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Trebuchet MS, sans-serif;
+  color:white;
+  overflow:hidden;
+}
+
+/* BACKGROUND VIDEO */
+#bg-video{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-3;
+}
+
+
+/* DARK OVERLAY */
+.overlay{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.55);
+  pointer-events:none;
+  z-index:-2;
+}
+
+.content{
+  animation:unblur 1.4s ease;
+}
+
+@keyframes unblur{
+  from{filter:blur(12px); opacity:0;}
+  to{filter:blur(0); opacity:1;}
+}
+
+/* SCENES */
+.scene{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:40px;
+  animation:fade 1.2s;
+}
+
+.active{
+  display:flex;
+}
+
+@keyframes fade{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+/* INTRO UI */
+.intro-ui{
+  position:absolute;
+  right:95px;
+  top:25px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.logo{
+  position:absolute;
+  top:25px;
+  left:60px;
+  z-index:20000;
+}
+
+.logo img{
+  width:250px;   /* 🔥 iets groter, maar niet overdreven */
+  height:auto;
+
+  filter:
+    drop-shadow(0 0 8px rgba(0,204,255,0.8))
+    drop-shadow(0 0 18px rgba(0,204,255,0.6))
+    drop-shadow(0 0 35px rgba(0,204,255,0.4));
+
+  transition:0.4s ease;
+}
+
+.logo img:hover{
+  transform:scale(1.05);
+  filter:
+    drop-shadow(0 0 12px rgba(0,204,255,1))
+    drop-shadow(0 0 28px rgba(0,204,255,0.8))
+    drop-shadow(0 0 60px rgba(0,204,255,0.6));
+}
+
+
+
+.search-box{
+  background:rgba(0,0,0,.6);
+  border:2px solid #00ccff;
+  padding:10px 26px;
+  border-radius:40px;
+  font-size:1.2em;
+  min-width:340px;
+  color:white;
+  box-shadow:0 0 20px rgba(0,204,255,.6);
+}
+
+.search-text{
+  border-right:2px solid #00ccff;
+  white-space:nowrap;
+  overflow:hidden;
+}
+
+.search-btn{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:#00ccff;
+  border:none;
+  cursor:pointer;
+  font-size:26px;
+  color:white;
+  box-shadow:0 0 25px rgba(0,204,255,.9);
+  transition:.3s ease;
+}
+
+.search-btn:hover{
+  transform:scale(1.12);
+  box-shadow:
+    0 0 18px rgba(0,204,255,1),
+    0 0 40px rgba(0,204,255,.8),
+    0 0 80px rgba(0,204,255,.6);
+}
+
+/* SEARCH ICON */
+.search-icon{
+  width:24px;
+  height:24px;
+  stroke:white;
+  stroke-width:2.6;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  margin:0 auto;
+  filter:
+    drop-shadow(0 0 5px white)
+    drop-shadow(0 0 12px rgba(255,255,255,.8));
+}
+
+/* OTHER SCENES */
+.center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+
+h1{
+  font-size:3em;
+  text-shadow:0 0 25px #00ccff;
+}
+
+p{
+  font-size:1.4em;
+  max-width:700px;
+}
+
+/* ===== ANIME WALL ===== */
+
+.anime-wall{
+  left:60px;
+  bottom:20px;
+  display:flex;
+  gap:16px;
+  height:460px;
+  z-index:9999;
+  padding:6px;
+}
+
+.anime-wall{
+  min-height:400px;
+  height:auto;
+}
+
+.anime-panel{
+  padding-bottom:24px;
+}
+
+.anime-column{
+  width:180px;
+  height:100%;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.anime-card{
+  position:relative;
+  text-align:center;
+}
+
+.anime-card img{
+  width:100%;
+  height:100px;      /* vaste hoogte */
+  object-fit:cover; /* snijdt netjes bij */
+  border-radius:12px;
+  display:block;
+}
+
+
+.title{
+  font-size:.75em;
+  opacity:.85;
+}
+
+
+.ep{
+  position:absolute;
+  top:6px;
+  left:6px;
+  background:black;
+  color:white;
+  font-size:.7em;
+  padding:4px 8px;
+  border-radius:12px;
+}
+
+/* DARK TRANSPARENT BACKDROP */
+.anime-panel{
+  position:fixed;
+  left:12px;
+  bottom:12px;
+  padding:16px 40px 1px;
+  border-radius:22px;
+  background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(10px);
+  box-shadow:
+    0 0 30px rgba(0,0,0,.7),
+    0 0 80px rgba(0,0,0,.4);
+  border:1px solid rgba(255,255,255,.08);
+  z-index:9998;
+}
+
+.latest-label{
+  font-size:.9em;
+  letter-spacing:.08em;
+  opacity:.7;
+  margin-bottom:10px;
+  padding-left:6px;
+  text-transform:uppercase;
+}
+
+.latest-label::after{
+  content:"";
+  display:block;
+  width:60px;
+  height:2px;
+  background:rgba(255,255,255,.25);
+  margin-top:6px;
+  border-radius:2px;
+}
+
+.fav-panel{
+  left:1150px;
+}
+
+.fav-column{
+  width:190px;
+  height:415px;   /* kleiner maken */
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.fav-column .anime-card img{
+  width:200px;
+}
+
+.fav-column .anime-card img{
+  height:100px;
+}
+
+.anime-card img{
+  transition:.35s ease;
+}
+
+.anime-card:hover img{
+  transform:scale(1.05);
+  box-shadow:
+    0 0 20px rgba(0,204,255,.6),
+    0 0 45px rgba(0,204,255,.4);
+}
+
+#fake-cursor{
+  position:fixed;
+  width:22px;
+  height:32px;
+  pointer-events:none;
+  z-index:99999;
+  background:url("data:image/svg+xml;utf8,/<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'>\
+<path fill='white' d='M2 2l20 16-8 2 4 12-4 2-4-12-8 2z'/>\
+</svg>") no-repeat center/contain;
+  filter:
+    drop-shadow(0 0 6px rgba(255,255,255,.9))
+    drop-shadow(0 0 14px rgba(0,204,255,.7));
+}
+
+.cursor-click{
+  transform:scale(.85);
+  transition:.08s;
+}
+
+#fake-cursor{
+  position:fixed;
+  width:22px;
+  height:32px;
+  pointer-events:none;
+  z-index:99999;
+  background:url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'>\
+<path fill='white' d='M2 2l20 16-8 2 4 12-4 2-4-12-8 2z'/>\
+</svg>") no-repeat center/contain;
+  filter:
+    drop-shadow(0 0 6px rgba(255,255,255,.9))
+    drop-shadow(0 0 14px rgba(0,204,255,.7));
+}
+
+#fake-cursor::after{
+  content:"";
+  position:absolute;
+  width:14px;
+  height:14px;
+  background:rgba(0,204,255,.6);
+  border-radius:50%;
+  filter:blur(12px);
+  left:6px;
+  top:18px;
+}
+
+/* ===== CLICK GLOW BURST ===== */
+
+.click-burst{
+  position:fixed;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(0,204,255,.7);
+  pointer-events:none;
+  z-index:99998;
+  transform:translate(-50%, -50%) scale(0);
+  opacity:.8;
+  box-shadow:
+    0 0 20px rgba(0,204,255,.9),
+    0 0 45px rgba(0,204,255,.6);
+  animation:burst 0.45s ease-out forwards;
+}
+
+@keyframes burst{
+  to{
+    transform:translate(-50%, -50%) scale(4);
+    opacity:0;
+  }
+}
+
+@media (max-width:900px){
+  #fake-cursor{
+    display:none;
+  }
+}
+
+
+
+</style>
+</head>
+
+<body>
+<div class="logo">
+  <img src="images/lithas-logo.png" alt="Litha's Anime Realm">
+</div>
+
+<video id="bg-video" autoplay muted loop playsinline>
+  <source src="intro.mp4" type="video/mp4">
+</video>
+
+
+<!-- CONTINUE WATCHING PANEL -->
+<div class="anime-panel">
+
+  <div class="latest-label">Continue watching</div>
+
+  <div class="anime-wall">
+
+     <div class="anime-column">
+      <div class="anime-card">
+        <span class="ep">EP 153</span>
+        <img src="images/dragonball.jpg">
+        <div class="title">Dragon Ball Original</div>
+      </div>
+
+      <div class="anime-card">
+        <span class="ep">EP 500</span>
+        <img src="images/naruto.jpg">
+        <div class="title">Naruto: Shippuden</div>
+      </div>
+
+      <div class="anime-card">
+        <span class="ep">EP 018</span>
+        <img src="images/demonslayer.jpg">
+        <div class="title">Demon Slayer</div>
+      </div>
+    </div>
+
+    <div class="anime-column">
+      <div class="anime-card">
+        <span class="ep">EP 012</span>
+        <img src="images/wistoria.jpg">
+        <div class="title">Wistoria: Wand & Swords</div>
+      </div>
+
+      <div class="anime-card">
+        <span class="ep">EP 366</span>
+        <img src="images/bleach.jpg">
+        <div class="title">Bleach: Thousand-Year Blood War</div>
+      </div>
+
+      <div class="anime-card">
+        <span class="ep">EP 024</span>
+        <img src="images/ap.jpg">
+        <div class="title">Apothecary diaries</div>
+      </div>
+    </div>
+
+    <div class="anime-column">
+      <div class="anime-card">
+        <span class="ep">EP 028</span>
+        <img src="images/frieren.jpg">
+        <div class="title">Frieren: Beyond Journey's End</div>
+      </div>
+
+      <div class="anime-card">
+        <span class="ep">EP 012</span>
+        <img src="images/onepunchman.jpg">
+        <div class="title">One Punch Man</div>
+      </div>
+
+      <div class="anime-card">
+        <span class="ep">EP 013</span>
+        <img src="images/myhero.jpg">
+        <div class="title">My Hero Academia</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- FAVOURITE PICKS PANEL (LOS, NIET BINNEN DE ANDERE) -->
+<div class="anime-panel fav-panel">
+
+  <div class="latest-label">Your favourite picks</div>
+
+  <div class="fav-column">
+
+    <div class="anime-card">
+      <img src="images/jjk.jpg">
+      <div class="title">Jujutsu Kaisen</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/fullmc.jpg">
+      <div class="title">Fullmetal Alchemist Brotherhood</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/attackontitan.jpg">
+      <div class="title">Attack on Titan</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/onepiece.jpg">
+      <div class="title">One Piece</div>
+    </div>
+
+     <div class="anime-card">
+      <img src="images/grandblue.jpg">
+      <div class="title">Grand Blue</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/jjk.jpg">
+      <div class="title">Jujutsu Kaisen</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/fullmc.jpg">
+      <div class="title">Fullmetal Alchemist Brotherhood</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/attackontitan.jpg">
+      <div class="title">Attack on Titan</div>
+    </div>
+
+    <div class="anime-card">
+      <img src="images/onepiece.jpg">
+      <div class="title">One Piece</div>
+    </div>
+
+     <div class="anime-card">
+      <img src="images/grandblue.jpg">
+      <div class="title">Grand Blue</div>
+     </div>
+
+  </div>
+
+</div>
+
+<div class="scene active" id="s1">
+  <div class="intro-ui">
+
+    <div class="search-box">
+      <span class="search-text" id="typing"></span>
+    </div>
+
+    <button class="search-btn" onclick="go(2)">
+      <svg class="search-icon" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="16.65" y1="16.65" x2="22" y2="22"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <div id="fake-cursor"></div>
+
+
+
+
+</div>
+<!-- CLICK SOUND -->
+<audio id="clickSound" src="click.mp3" preload="auto"></audio>
+
+<script>
+
+/* =======================
+   TYPE ANIMATION
+======================= */
+
+const phrases = ["Beyond Borders: Our Love Story"];
+let charIndex = 0;
+const typingEl = document.getElementById("typing");
+
+function typeLoop(){
+  if(charIndex < phrases[0].length){
+    typingEl.innerHTML += phrases[0].charAt(charIndex);
+    charIndex++;
+    setTimeout(typeLoop, 90);
+  } else {
+    setTimeout(()=>{
+      typingEl.innerHTML = "";
+      charIndex = 0;
+      typeLoop();
+    },1800);
+  }
+}
+typeLoop();
+
+/* =======================
+   PAGE SWITCH
+======================= */
+
+function go(){
+  window.location.href = "anime.html";
+}
+
+/* =======================
+   AUTO SCROLL FAV PANEL
+======================= */
+
+window.addEventListener("load", function(){
+
+  const fav = document.querySelector(".fav-column");
+
+  setInterval(function(){
+    fav.scrollTop += 1;
+
+    if(fav.scrollTop >= fav.scrollHeight - fav.clientHeight){
+      fav.scrollTop = 0;
+    }
+  }, 20);
+
+});
+
+
+/* =======================
+   FAKE CURSOR + AUDIO
+======================= */
+
+const cursor = document.getElementById("fake-cursor");
+const searchBtn = document.querySelector(".search-btn");
+const clickSound = document.getElementById("clickSound");
+
+let audioUnlocked = false;
+
+searchBtn.addEventListener("click", () => {
+  if(!audioUnlocked){
+    clickSound.play().then(()=>{
+      clickSound.pause();
+      clickSound.currentTime = 0;
+      audioUnlocked = true;
+    });
+  }
+});
+
+let startX = window.innerWidth / 2;
+let startY = window.innerHeight / 2;
+
+cursor.style.left = startX + "px";
+cursor.style.top = startY + "px";
+
+function moveCursor(){
+
+  const rect = searchBtn.getBoundingClientRect();
+  const targetX = rect.left + rect.width / 2;
+  const targetY = rect.top + rect.height / 2;
+
+  cursor.animate([
+    { left: startX + "px", top: startY + "px" },
+    { left: targetX + "px", top: targetY + "px" }
+  ], {
+    duration: 1600,
+    easing: "ease-in-out",
+    fill: "forwards"
+  });
+
+  setTimeout(() => {
+ cursor.classList.add("cursor-click");
+
+const rect = searchBtn.getBoundingClientRect();
+const burstX = rect.left + rect.width / 2;
+const burstY = rect.top + rect.height / 2;
+
+createBurst(burstX, burstY);
+
+clickSound.pause();
+clickSound.currentTime = 0;
+clickSound.play();
+
+
+}, 1650);
+
+
+  setTimeout(() => {
+    cursor.classList.remove("cursor-click");
+  }, 1850);
+
+  setTimeout(() => {
+    cursor.style.left = startX + "px";
+    cursor.style.top = startY + "px";
+  }, 2600);
+}
+
+setInterval(moveCursor, 3500);
+moveCursor();
+
+function createBurst(x, y){
+  const burst = document.createElement("div");
+  burst.className = "click-burst";
+  burst.style.left = x + "px";
+  burst.style.top = y + "px";
+
+  document.body.appendChild(burst);
+
+  setTimeout(()=>{
+    burst.remove();
+  },450);
+}
+
+
+</script>
+</body>
+</html>
